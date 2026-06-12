@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Studio</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{
+    overflow-x:hidden;
+}
+
+.glow{
+    position:absolute;
+    border-radius:9999px;
+    filter:blur(120px);
+    opacity:.25;
+}
+
+.animate-float{
+    animation:float 6s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0px);}
+    50%{transform:translateY(-20px);}
+}
+</style>
+
+</head>
+
+<body class="bg-gradient-to-br from-slate-950 via-purple-950 to-indigo-950 min-h-screen">
+
+<!-- Background Effects -->
+<div class="glow bg-pink-500 w-80 h-80 top-0 left-0"></div>
+<div class="glow bg-blue-500 w-80 h-80 bottom-0 right-0"></div>
+
+<div class="min-h-screen flex items-center justify-center p-6">
+
+<div class="w-full max-w-5xl">
+
+<!-- Header -->
+<div class="text-center mb-10 animate-float">
+
+<h1 class="text-5xl md:text-6xl font-extrabold text-white mb-4">
+✨ AI Content Studio
+</h1>
+
+<p class="text-purple-200 text-lg">
+Generate Blogs, Articles, Emails and Marketing Content with AI
+</p>
+
+</div>
+
+<!-- Main Card -->
+<div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-8">
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+<input id="topic"
+placeholder="📌 Topic"
+class="p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 outline-none focus:ring-2 focus:ring-pink-400">
+
+<input id="audience"
+placeholder="👥 Audience"
+class="p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 outline-none focus:ring-2 focus:ring-pink-400">
+
+<input id="industry"
+placeholder="🏢 Industry"
+class="p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 outline-none focus:ring-2 focus:ring-pink-400">
+
+<input id="content_type"
+placeholder="📝 Content Type"
+class="p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 outline-none focus:ring-2 focus:ring-pink-400">
+
+<input id="tone"
+placeholder="🎯 Tone"
+class="p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 outline-none focus:ring-2 focus:ring-pink-400">
+
+<input id="objective"
+placeholder="🚀 Objective"
+class="p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 outline-none focus:ring-2 focus:ring-pink-400">
+
+<input id="words"
+value="100"
+placeholder="📊 Word Count"
+class="p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 outline-none focus:ring-2 focus:ring-pink-400">
+
+</div>
+
+<button onclick="generateContent()"
+class="w-full mt-8 py-4 rounded-xl font-bold text-lg text-white bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:scale-105 transition-all duration-300 shadow-xl">
+
+✨ Generate Content
+
+</button>
+
+</div>
+
+<!-- Output -->
+<div id="result"
+class="mt-8 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 min-h-[200px] text-white">
+
+<div class="text-center text-gray-300">
+✨ Your generated content will appear here...
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+async function generateContent() {
+
+let topic = document.getElementById("topic").value;
+let audience = document.getElementById("audience").value;
+let industry = document.getElementById("industry").value;
+let content_type = document.getElementById("content_type").value;
+let tone = document.getElementById("tone").value;
+let objective = document.getElementById("objective").value;
+let words = document.getElementById("words").value;
+
+document.getElementById("result").innerHTML = `
+<div class="text-center py-12">
+<div class="text-3xl animate-pulse">
+✨ Generating AI Content...
+</div>
+</div>
+`;
+
+let url =
+`http://127.0.0.1:8000/generate?topic=${topic}` +
+`&audience=${audience}` +
+`&industry=${industry}` +
+`&content_type=${content_type}` +
+`&tone=${tone}` +
+`&objective=${objective}` +
+`&required_words=${words}`;
+
+try{
+
+let response = await fetch(url);
+let data = await response.json();
+
+document.getElementById("result").innerHTML = `
+
+<div class="space-y-5">
+
+<div class="flex justify-between items-center">
+
+<h2 class="text-2xl font-bold text-pink-300">
+✨ Generated Content
+</h2>
+
+<button onclick="copyContent()"
+class="bg-pink-500 hover:bg-pink-600 px-4 py-2 rounded-lg">
+📋 Copy
+</button>
+
+</div>
+
+<div id="generated-text"
+class="bg-black/20 border border-white/10 p-5 rounded-xl whitespace-pre-line text-gray-200 leading-relaxed">
+
+${data.content}
+
+</div>
+
+<div class="text-pink-300 font-semibold">
+📊 Word Count: ${data.word_count}
+</div>
+
+</div>
+`;
+
+}
+catch(error){
+
+document.getElementById("result").innerHTML = `
+<div class="text-red-400 text-center">
+❌ Error: ${error}
+</div>
+`;
+
+}
+
+}
+
+function copyContent(){
+
+let text =
+document.getElementById("generated-text").innerText;
+
+navigator.clipboard.writeText(text);
+
+alert("Content copied successfully!");
+
+}
+
+</script>
+
+</body>
+</html>

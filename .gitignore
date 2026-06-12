@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+venv/
+
+AI-Powered Dynamic Media Content Generation Platform project Final Report.docx
+ai content output/
+
+~$*
